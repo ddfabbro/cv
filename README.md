@@ -11,7 +11,7 @@ Install [Pandoc](https://pandoc.org/installing.html) and the [Typst CLI](https:/
 Run this command from the repository root.
 
 ```text
-pandoc cv.md --from=commonmark --to=typst --template=cv.typ --pdf-engine=typst --output=output/pdf/davi-a-d-fabbro-cv.pdf
+pandoc cv.md --from=commonmark --to=typst --template=cv.typ --pdf-engine=typst --output=output/pdf/davi-cv.pdf
 ```
 
-Open `output/pdf/davi-a-d-fabbro-cv.pdf`. Git ignores the generated PDF.
+Open `output/pdf/davi-cv.pdf`. Git ignores the generated PDF.
