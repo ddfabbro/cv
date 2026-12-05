@@ -33,7 +33,7 @@
   }
 }
 #show linebreak: it => it + box(width: 0pt, height: 11.5pt)
-#show link: it => underline(text(fill: rgb("#1155cc"), it))
+#show link: it => text(fill: rgb("#595959"), underline(it))
 #show raw.where(block: false): set text(font: "Courier New", size: 10.5pt)
 
 $body$
