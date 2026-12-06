@@ -11,12 +11,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: publish-cv
+
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: r-lib/actions/setup-pandoc@v2
@@ -28,4 +34,24 @@ jobs:
           typst-version: '0.15.1'
 
       - name: Build PDF
-        run: pandoc cv.md --from=commonmark --to=typst --template=cv.typ --pdf-engine=typst --output=output/pdf/davi-cv.pdf
+        run: |
+          $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct -- cv.md cv.typ
+          pandoc cv.md --from=commonmark --to=typst --template=cv.typ --pdf-engine=typst --output=output/pdf/davi-cv.pdf
+
+      - name: Check out website
+        uses: actions/checkout@v7
+        with:
+          repository: ddfabbro/ddfabbro.github.io
+          ref: master
+          path: website
+          ssh-key: ${{ secrets.CV_SITE_DEPLOY_KEY }}
+
+      - name: Publish PDF
+        run: |
+          Copy-Item -LiteralPath output/pdf/davi-cv.pdf -Destination website/assets/davi-cv.pdf
+          git -C website add -- assets/davi-cv.pdf
+          if (!(git -C website diff --cached --name-only)) { exit 0 }
+
+          $revision = git rev-parse --short HEAD
+          git -C website -c user.name=ddfabbro -c user.email=17279638+ddfabbro@users.noreply.github.com commit -m "Update CV PDF from ddfabbro/cv@$revision"
+          git -C website push origin HEAD:master
