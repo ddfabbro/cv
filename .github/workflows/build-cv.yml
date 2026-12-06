@@ -1,0 +1,31 @@
+name: Build CV PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - cv.md
+      - cv.typ
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-pandoc@v2
+        with:
+          pandoc-version: '3.14'
+
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: '0.15.1'
+
+      - name: Build PDF
+        run: pandoc cv.md --from=commonmark --to=typst --template=cv.typ --pdf-engine=typst --output=output/pdf/davi-cv.pdf
